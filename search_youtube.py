@@ -28,7 +28,7 @@ def search(cat, st, lvt, num_results=num_results):
             rvi = int(rv)
         ru = result['publish_time']
 
-        if rvi < lvt + 1:
+        if rvi < lvt + 1 and ru != 0:
             lv_results.append(result)
 
         if config.VERBOSE: print('-'*40)

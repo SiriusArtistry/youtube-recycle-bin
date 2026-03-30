@@ -64,55 +64,60 @@ def disable(button: ui.button):
     finally:
         button.enable()
 
+@ui.refreshable
 def gui_style():
-    ui.query('body').style(f'background-color: dark_page text: xl')
-    ui.colors(primary='#212121', secondary='#1D1D1D', accent="#FF0033", dark_page='#111111')
-    ui.dark_mode(True)
+    ui.add_head_html('<meta name="darkreader-lock">')
+    dark_mode = nicegui_app.storage.user['dark_mode']
+    gui_color_primary   = ['#FFFFFF','#212121']
+    gui_color_secondary = ['#FFFFFF','#1D1D1D']
+    gui_color_accent    = ['#FF0033','#FF0033']
+    gui_color_page      = ['#FFFFFF','#111111']
+    ui.colors(primary   = gui_color_primary[dark_mode], 
+              secondary = gui_color_secondary[dark_mode], 
+              accent    = gui_color_accent[dark_mode], 
+              page      = gui_color_page[dark_mode])
+    ui.query('body').style(f'background-color: {gui_color_page[dark_mode]} text: xl')
+    ui.dark_mode(dark_mode)
 
 def gui_init():
     if config.lds:
         if VERBOSE: print("GUI: FOUND LEADS...")
-        if 'results'    not in nicegui_app.storage.user: nicegui_app.storage.user['results'] = False
-        if 'last_search'not in nicegui_app.storage.user: nicegui_app.storage.user['last_search'] = [0,"",0]
-        if 'cat'        not in nicegui_app.storage.user: nicegui_app.storage.user['cat']     = 'old'
-        if 'lvt'        not in nicegui_app.storage.user: nicegui_app.storage.user['lvt']     = 100
+        user_settings = ['results','last_search','cat','lvt','list_view','dark_mode']
+        default_settings = [False,[0,"",0],'old',100,False,True]
+        for setting, default in zip(user_settings,default_settings):
+            if setting not in nicegui_app.storage.user: nicegui_app.storage.user[setting] = default
         nicegui_app.storage.user['lead'], nicegui_app.storage.user['params'] = search_parse.randomize_lead(nicegui_app.storage.user['cat'])
-        nicegui_app.storage.user['allow_try_again'], nicegui_app.storage.user['allow_search'], nicegui_app.storage.user['cat_lock'] = True, True, True
-        nicegui_app.storage.user['lead_lock'] = False
+        true_settings = ['allow_try_again','allow_search','cat_lock']
+        for setting in true_settings:
+            nicegui_app.storage.user[setting] = True
+        false_settings = ['lead_lock']
+        for setting in false_settings:
+            nicegui_app.storage.user[setting] = False
+        if VERBOSE: print("GUI: LOADED USER SETTINGS...")
     else:
         ui.navigate.to('/no-lead')
 
 class YouTubeLink(ui.link):
     def __init__(self, target = '', text = 'Go to Youtube', new_tab = True):
         super().__init__(text, f'https://www.youtube.com/results?search_query={target}', new_tab)
-        ui.add_css('''
-            .ext[href^="http"]::after {
-                                content: "";
+        ui.add_css(f"""
+            .ext[href^="http"]::after {{
+                content: "";
                 display: inline-block;
                 width: 0.8em;
                 height: 0.8em;
                 margin-left: 0.25em;
-
                 background-size: 100%;
-                background-image: url('/external-link-26.png');
+                background-image: url('{WORKING_DIR}external-link-26.png');
                 filter: invert(100%);
-            }
-        ''')
+            }}
+        """)
         self.classes('text-accent ext w-40px')
 
-def set_icon_button(button_element,state):
-    if state:
-        button_element.set_icon('lock')
-    else:
-        button_element.set_icon('lock_open')
-
-def lock_cat(button_element):
-    nicegui_app.storage.user['cat_lock'] = not nicegui_app.storage.user['cat_lock']
-    set_icon_button(button_element,nicegui_app.storage.user['cat_lock'])
-
-def lock_lead(button_element):
-    nicegui_app.storage.user['lead_lock'] = not nicegui_app.storage.user['lead_lock']
-    set_icon_button(button_element,nicegui_app.storage.user['lead_lock'])
+def toggle_button(button_element,setting,icons=['toggle_off','toggle_on']):
+    nicegui_app.storage.user[setting] = not nicegui_app.storage.user[setting]
+    button_element.set_icon(icons[nicegui_app.storage.user[setting]])
+    if VERBOSE: print(f'GUI: Setting \'{setting}\' toggled to {nicegui_app.storage.user[setting]} ')
 
 def common_header():
     global main_header
@@ -131,24 +136,36 @@ def common_header():
             }
         </style>
             ''')
+    dark_mode = nicegui_app.storage.user['dark_mode']
+    dark_icons = ['light_mode','dark_mode']
+    flat_color = ['black','white'][dark_mode]
     reveal = 'reveal' if device_info.is_mobile() else ''
     with ui.header().props(f'{reveal}').classes(replace='gap-4 row items-center min-h-14 px-4 grid-rows-1 grid-flow-col absolue-full') as main_header:
-        ui.button(on_click=lambda: left_drawer.toggle(), icon='menu').props('flat color=white').classes('md:px-0')
-        # ui.label('YouTube Recycle Bin')
-        with ui.link(target='/'):
-            ui.interactive_image(f'{WORKING_DIR}YTRB_logo_beta.png').style('max-width: 100px').classes('display:block')
-
-    with ui.left_drawer(value=False).classes('bg-dark disable-scrollbar').props('width=60') as left_drawer:
-        ui.space()
-        with ui.link(target='https://github.com/zauberzeug/nicegui',new_tab=True):
-            with ui.interactive_image('https://nicegui.io/logo.png').classes('w-full h-auto invert'):
-                ui.tooltip('Built with NiceGUI').props('delay="1000" anchor="center right" self="center left"')
-        with ui.link(target='https://github.com/SiriusArtistry/youtube-recycle-bin',new_tab=True):
-            with ui.interactive_image(f'{WORKING_DIR}github-mark-white.png').classes('w-full h-auto'):
-                ui.tooltip('Source code on Github').props('delay="1000" anchor="center right" self="center left"')
-        with ui.link(target='/about'):
-            with ui.icon('info',color='white', size='25px'):
-                ui.tooltip('About').props('delay="1000" anchor="center right" self="center left"')
+        @ui.refreshable
+        def header_content():
+            ui.button(on_click=lambda: left_drawer.toggle(), icon='menu').props(f'flat color={flat_color}').classes('md:px-0')
+            # ui.label('YouTube Recycle Bin')
+            with ui.link(target='/'):
+                ui.interactive_image(f'{WORKING_DIR}YTRB_logo_beta.png').style('max-width: 100px').classes('display:block')
+        header_content()
+    
+    with ui.left_drawer(value=False).classes(f'disable-scrollbar').props('width=60') as left_drawer:
+        @ui.refreshable
+        def drawer_content():
+            with ui.column().classes('h-full w-full'):
+                with ui.button(icon=dark_icons[dark_mode], on_click=lambda: (toggle_button(dark_view_btn,setting='dark_mode',icons=dark_icons), gui_style.refresh(), header_content.refresh(), drawer_content.refresh())).props(f'flat color={flat_color}').classes('w-full') as dark_view_btn:
+                    ui.tooltip(['Light Mode','Dark Mode'][dark_mode]).props('delay="1000"')
+                ui.space()
+                with ui.link(target='https://github.com/zauberzeug/nicegui',new_tab=True):
+                    with ui.interactive_image('https://nicegui.io/logo.png').classes('w-full h-auto invert'):
+                        ui.tooltip('Built with NiceGUI').props('delay="1000" anchor="center right" self="center left"')
+                with ui.link(target='https://github.com/SiriusArtistry/youtube-recycle-bin',new_tab=True):
+                    with ui.interactive_image(f'{WORKING_DIR}github-mark-white.png').classes('w-full h-auto'):
+                        ui.tooltip('Source code on Github').props('delay="1000" anchor="center right" self="center left"')
+                with ui.link(target='/about'):
+                    with ui.icon('info',color='white', size='25px'):
+                        ui.tooltip('About').props('delay="1000" anchor="center right" self="center left"')
+        drawer_content()
 
 @ui.page('/')
 def main_page():
@@ -157,16 +174,19 @@ def main_page():
     gui_style()
     gui_init()
     common_header()
+    lock_icons = ['lock_open','lock']
+    dark_mode = nicegui_app.storage.user['dark_mode']
+    flat_color = ['black','white'][dark_mode]
 
     @ui.refreshable
     def gui_lead_header():
         global lead_lock_btn
         nicegui_app.storage.user['allow_try_again'] = True
-        with ui.button(icon='lock_open', on_click=lambda: lock_lead(lead_lock_btn)).props('flat color=white') as lead_lock_btn:
+        with ui.button(icon=lock_icons[nicegui_app.storage.user['lead_lock']], on_click=lambda: toggle_button(lead_lock_btn,setting='lead_lock',icons=lock_icons)).props(f'flat color={flat_color}') as lead_lock_btn:
             ui.tooltip('Lock Lead').props('delay="1000"')
         with ui.select(label='Lead',options=list(config.lds[nicegui_app.storage.user['cat']].keys()),\
                     with_input=True,on_change=lambda: gui_lead_select()).bind_value(nicegui_app.storage.user,'lead')\
-                        .classes('w-500px text-white'):
+                        .classes(f'w-500px text-{flat_color}'):
             ui.tooltip('Lead').props('delay="1000"')
                 
         gui_update_params.refresh()
@@ -235,6 +255,9 @@ def main_page():
                 info = info.replace('less than 0','no').replace('1 videos', '1 video')
                 ui.label(info)
                 ui.space()
+                grid_icons = ['list','grid_view']
+                with ui.button(icon=grid_icons[nicegui_app.storage.user['list_view']], on_click=lambda: (toggle_button(list_view_btn,setting='list_view',icons=grid_icons), gui_load_cards.refresh())).props('flat color=white') as list_view_btn:
+                    ui.tooltip('Toggle View').props('delay="1000"')
                 YouTubeLink(nicegui_app.storage.user['last_search'][1])
     
     @ui.refreshable
@@ -242,27 +265,43 @@ def main_page():
         global try_again_row
         if nicegui_app.storage.user['results'] and isinstance(nicegui_app.storage.user['results'],list):
             if VERBOSE: print(f"GUI: FETCHING RESULTS...")
-            for result in nicegui_app.storage.user['results']:
-                if result['thumbnails']:
-                    tmb = result['thumbnails'][0]
-                ti = result['title']
-                if len(ti) > 50:
-                    ti = ti[:47] + "..."
-                ds = result['long_desc']
-                ch = result['channel']
-                vw = result['views']
-                up = result['publish_time']
-                lnk = 'https://youtube.com' + result['url_suffix']
-                with ui.link(target=lnk,new_tab='true').classes('text-primary !no-underline justify-center').style('max-width: 500px;'):
-                    with ui.card().tight().props('flat').style('max-width: 500px;').classes('bg-secondary'):
-                        ui.image(tmb).classes('aspect-180/101; max-h-280px max-w-500px')
-                        with ui.card_section():
-                            ui.label(ti).style('color: white; font-weight: 1000')
-                            with ui.row().style('color: grey'):
-                                ui.label(vw)
-                                ui.label(up)
-                            ui.label(ch).classes('text-accent')
-                            ui.label(ds)
+            results = nicegui_app.storage.user['results']
+            list_view = nicegui_app.storage.user['list_view']
+            layout = ['columns','rows'][list_view]
+            layout_class = ['',' flex-row no-wrap'][list_view]
+            layout_style = ['100%','100%'][list_view]
+            with ui.grid().classes('w-full').style(f'grid-template-{layout}: repeat(auto-fit, minmax(300px, 1fr))'):
+                for result in results:
+                    if result['thumbnails']:
+                        tmb = result['thumbnails']
+                    ti = result['title']
+                    ti_ml = 45
+                    ch = result['channel']
+                    ch_ml = 25
+                    if not list_view: 
+                        if len(ti) > ti_ml:
+                            ti = ti[:ti_ml-3] + "..."
+                        if len(ch) > ch_ml:
+                            ch = ch[:ch_ml-3] + '...'
+                    ds = result['long_desc']
+                    dr = result['duration']
+                    vw = result['views']
+                    up = result['publish_time']
+                    lnk = 'https://youtube.com' + result['url_suffix']
+    
+                    with ui.link(target=lnk,new_tab='true').classes('text-primary !no-underline justify-center').style(f'max-width: {layout_style};'):
+                        with ui.card().tight().props('flat').style(f'max-width: full; max-height: 280px').classes(f'bg-secondary{layout_class}'):
+                            img_class = ['full','sm'][list_view]
+                            with ui.image(tmb[-1]).classes(f'aspect-180/101; max-h-md max-w-{img_class}'):
+                                ui.label(dr).classes('text-right rounded-md text-white text-xs font-semibold p-1 right-4 bottom-2')
+                            with ui.card_section():
+                                ui.label(ti).style('color: white; font-weight: 1000')
+                                with ui.row().style('color: grey'):
+                                    ui.label(vw)
+                                    ui.label(up)
+                                ui.label(ch).classes('text-accent')
+                                ui.label(ds)
+
         else:
             if nicegui_app.storage.user['results'] == False or not isinstance(nicegui_app.storage.user['results'],list):
                 if VERBOSE: print(f"GUI: NO RESULTS, NEW INSTANCE...")
@@ -287,7 +326,7 @@ def main_page():
     async def gui_search_youtube(button: ui.button) -> None:
         with disable(button):
             try:
-                nicegui_app.storage.user['results'] = search_youtube.search(nicegui_app.storage.user['cat'], nicegui_app.storage.user['params']['st'], nicegui_app.storage.user['lvt'])
+                nicegui_app.storage.user['results'] = await run.cpu_bound(search_youtube.search, nicegui_app.storage.user['cat'], nicegui_app.storage.user['params']['st'], nicegui_app.storage.user['lvt'])
             except (ConnectionError, KeyError):
                 ui.navigate.to('/rate-limit')
             gui_load_cards.refresh()
@@ -301,7 +340,7 @@ def main_page():
             with try_again_row:
                 ui.spinner(size='lg', color='accent')
             try:
-                nicegui_app.storage.user['results'] = search_youtube.try_again(nicegui_app.storage.user['cat'], nicegui_app.storage.user['params']['st'], nicegui_app.storage.user['lvt'])
+                nicegui_app.storage.user['results'] = await run.cpu_bound(search_youtube.try_again, nicegui_app.storage.user['cat'], nicegui_app.storage.user['params']['st'], nicegui_app.storage.user['lvt'])
             except (ConnectionError, KeyError):
                 ui.navigate.to('/rate-limit')
             nicegui_app.storage.user['last_search'] = [len(nicegui_app.storage.user['results']),nicegui_app.storage.user['params']['st'],int(nicegui_app.storage.user['lvt'])]
@@ -324,7 +363,7 @@ def main_page():
     with main_header:
         with ui.button(on_click=lambda: gui_randomize(), icon='casino').props('flat color=white'):
             ui.tooltip('Randomize').props('delay="1000"')
-        with ui.button(icon='lock', on_click=lambda: lock_cat(cat_lock_btn)).props('flat color=white') as cat_lock_btn:
+        with ui.button(icon=lock_icons[nicegui_app.storage.user['cat_lock']], on_click=lambda: toggle_button(cat_lock_btn,setting='cat_lock',icons=lock_icons)).props('flat color=white') as cat_lock_btn:
             ui.tooltip('Lock Category').props('delay="1000"')
         with ui.select(options=list(config.cats),on_change=lambda: gui_cat_select()).bind_value(nicegui_app.storage.user,'cat'):
             ui.tooltip('Category').props('delay="1000"')
@@ -340,9 +379,7 @@ def main_page():
             ui.tooltip('Search').props('delay="1000"')
 
     gui_searched_term()
-
-    with ui.grid().classes('w-full').style('grid-template-columns: repeat(auto-fit, minmax(300px, 1fr))'):
-        gui_load_cards()
+    gui_load_cards()
 
     return {'Hello':'World'}
 
