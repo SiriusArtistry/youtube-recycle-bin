@@ -64,7 +64,7 @@ def disable(button: ui.button):
 @ui.refreshable
 def gui_style():
     ui.add_head_html('<meta name="darkreader-lock">')
-    dark_mode = nicegui_app.storage.user['dark_mode']
+    dark_mode = nicegui_app.storage.user.get('dark_mode', False)
     gui_color_primary   = ['#FFFFFF','#212121']
     gui_color_secondary = ['#FFFFFF','#1D1D1D']
     gui_color_accent    = ['#FF0033','#FF0033']
@@ -133,7 +133,7 @@ def common_header():
             }
         </style>
             ''')
-    dark_mode = nicegui_app.storage.user['dark_mode']
+    dark_mode = nicegui_app.storage.user.get('dark_mode', False)
     dark_icons = ['light_mode','dark_mode']
     flat_color = ['black','white'][dark_mode]
     reveal = 'reveal' if device_info.is_mobile() else ''
@@ -172,7 +172,7 @@ def main_page():
     gui_init()
     common_header()
     lock_icons = ['lock_open','lock']
-    dark_mode = nicegui_app.storage.user['dark_mode']
+    dark_mode = nicegui_app.storage.user.get('dark_mode', False)
     flat_color = ['black','white'][dark_mode]
 
     @ui.refreshable

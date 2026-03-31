@@ -222,3 +222,6 @@ __marimo__/
 
 #Development
 .dev
+
+#Docker
+.dockerignore
