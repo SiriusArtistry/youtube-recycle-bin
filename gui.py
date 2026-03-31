@@ -394,7 +394,7 @@ def about_page():
         ui.label(nicegui_app.storage.browser['id']).style('color: gray')
         ui.label(device_info.get_device_info()).style('color: gray')
 
-if VERBOSE: print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
+print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 if not ENVIRONMENT == 'local':
     nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
     ui.run(title=TITLE,storage_secret=TITLE,host='0.0.0.0', port=8080, reload=False, favicon=f'/{WORKING_DIR}/favicon.ico')
