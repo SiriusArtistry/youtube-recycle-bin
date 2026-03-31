@@ -10,4 +10,4 @@ services:
     environment:
       - PUID=1000 # change this to your user id
       - PGID=1000 # change this to your group id
-      - STORAGE_SECRET='YouTube Recycle Bin'
+    env_file: stack.env

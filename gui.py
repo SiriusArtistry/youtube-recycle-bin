@@ -64,7 +64,8 @@ def disable(button: ui.button):
 @ui.refreshable
 def gui_style():
     ui.add_head_html('<meta name="darkreader-lock">')
-    dark_mode = nicegui_app.storage.user.get('dark_mode', False)
+    # TODO: Get dark_mode preference from system
+    dark_mode = nicegui_app.storage.user.get('dark_mode', True)
     gui_color_primary   = ['#FFFFFF','#212121']
     gui_color_secondary = ['#FFFFFF','#1D1D1D']
     gui_color_accent    = ['#FF0033','#FF0033']
@@ -133,7 +134,7 @@ def common_header():
             }
         </style>
             ''')
-    dark_mode = nicegui_app.storage.user.get('dark_mode', False)
+    dark_mode = nicegui_app.storage.user.get('dark_mode', True)
     dark_icons = ['light_mode','dark_mode']
     flat_color = ['black','white'][dark_mode]
     reveal = 'reveal' if device_info.is_mobile() else ''
@@ -172,7 +173,7 @@ def main_page():
     gui_init()
     common_header()
     lock_icons = ['lock_open','lock']
-    dark_mode = nicegui_app.storage.user.get('dark_mode', False)
+    dark_mode = nicegui_app.storage.user.get('dark_mode', True)
     flat_color = ['black','white'][dark_mode]
 
     @ui.refreshable
@@ -394,10 +395,11 @@ def about_page():
         ui.label(nicegui_app.storage.browser['id']).style('color: gray')
         ui.label(device_info.get_device_info()).style('color: gray')
 
+# TODO: Get environment variables in docker compose/portainer deployments
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
-if not ENVIRONMENT == 'local':
-    nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-    ui.run(title=TITLE,storage_secret=TITLE,host='0.0.0.0', port=8080, reload=False, favicon=f'/{WORKING_DIR}/favicon.ico')
-else:
+if ENVIRONMENT == 'local':
     nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
     ui.run(title=TITLE,storage_secret=TITLE)
+else:
+    nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
+    ui.run(title=TITLE,storage_secret=TITLE,host='0.0.0.0', port=8080, reload=False, favicon=f'/{WORKING_DIR}/favicon.ico')
