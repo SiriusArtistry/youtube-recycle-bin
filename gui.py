@@ -12,7 +12,7 @@ except (TypeError, AttributeError):
     ui.navigate.to('/no-lead')
 
 ENVIRONMENT = os.environ.get('ENVIRONMENT','local')
-WORKING_DIR = os.environ.get('WORKING_DIR','public/')
+WORKING_DIR = os.environ.get('WORKING_DIR','img/')
 
 TITLE = 'YouTube Recycle Bin'
 
@@ -30,7 +30,7 @@ def error_page(exception: Exception) -> None:
 def raise_filenotfound_error():
     gui_style()
     if not config.lds:
-       raise FileNotFoundError(f'Could not find leads file in \'{WORKING_DIR}\'...')
+       raise FileNotFoundError(f'Could not find leads file in \'{os.environ.get('BACKEND_DIR','docs/')}\'...')
     else:
         ui.navigate.to('/')
 
@@ -396,11 +396,8 @@ def about_page():
 
 if VERBOSE: print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 if not ENVIRONMENT == 'local':
-    print("GUI: NOT IN LOCAL ENV")
-    # @app.get('/')
-    # def read_root():
-    #     return {'Hello': 'World'}
-    # ui.run_with(app=app,title=TITLE,favicon=f'{WORKING_DIR}favicon.ico',storage_secret=TITLE)
+    nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
+    ui.run(title=TITLE,storage_secret=TITLE,host='0.0.0.0', port=8080, reload=False, favicon=f'/{WORKING_DIR}/favicon.ico')
 else:
     nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-    ui.run(title=TITLE,storage_secret=TITLE,host='0.0.0.0', port=8080, reload=False)
+    ui.run(title=TITLE,storage_secret=TITLE)
