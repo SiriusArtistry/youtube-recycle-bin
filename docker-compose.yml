@@ -1,6 +1,7 @@
 services:
   nicegui:
     image: zauberzeug/nicegui:latest
+    restart: always
     build: .
     ports:
       - 8080:8080
