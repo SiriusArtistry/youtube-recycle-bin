@@ -1,7 +1,6 @@
 import config, os, search_parse, search_youtube, json_file, device_info
 from nicegui import app as nicegui_app, ui, run
 from contextlib import contextmanager
-from fastapi import FastAPI
 
 print('\n'*20)
 print('*'*40+'\nGUI: STARTING APPLICATION...\n'+'*'*40)
@@ -16,8 +15,6 @@ ENVIRONMENT = os.environ.get('ENVIRONMENT','local')
 WORKING_DIR = os.environ.get('WORKING_DIR','public/')
 
 TITLE = 'YouTube Recycle Bin'
-
-app = FastAPI()
 
 @nicegui_app.on_page_exception
 def error_page(exception: Exception) -> None:
@@ -399,10 +396,11 @@ def about_page():
 
 if VERBOSE: print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 if not ENVIRONMENT == 'local':
-    @app.get('/')
-    def read_root():
-        return {'Hello': 'World'}
-    ui.run_with(app=app,title=TITLE,favicon=f'{WORKING_DIR}favicon.ico',storage_secret=TITLE)
+    print("GUI: NOT IN LOCAL ENV")
+    # @app.get('/')
+    # def read_root():
+    #     return {'Hello': 'World'}
+    # ui.run_with(app=app,title=TITLE,favicon=f'{WORKING_DIR}favicon.ico',storage_secret=TITLE)
 else:
     nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-    ui.run(title=TITLE,storage_secret=TITLE)
+    ui.run(title=TITLE,storage_secret=TITLE,host='0.0.0.0', port=8080, reload=False)
