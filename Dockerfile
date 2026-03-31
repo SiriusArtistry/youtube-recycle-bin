@@ -8,5 +8,5 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 # Copies the current directory `.` in the project to the workdir `.` in the image
 COPY . .
-# Sets the default command for the container
-CMD ["flask", "run", "--debug"]
+# # Sets the default command for the container
+# CMD ["flask", "run", "--debug"]
