@@ -12,3 +12,4 @@ services:
       - PGID=1000 # change this to your group id
     env_file:
       - stack.env
+    network_mode: "container:gluetun"

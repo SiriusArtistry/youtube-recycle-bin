@@ -395,7 +395,6 @@ def about_page():
         ui.label(nicegui_app.storage.browser['id']).style('color: gray')
         ui.label(device_info.get_device_info()).style('color: gray')
 
-# TODO: Get environment variables in docker compose/portainer deployments
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 if ENVIRONMENT == 'local':
     nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
