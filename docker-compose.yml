@@ -3,8 +3,8 @@ services:
     image: zauberzeug/nicegui:latest
     restart: always
     build: .
-    ports:
-      - 8080:8080
+    # ports:
+    #   - 8080:8080
     volumes:
       - /:/app # mounting local app directory
     environment:
