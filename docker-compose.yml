@@ -10,4 +10,5 @@ services:
     environment:
       - PUID=1000 # change this to your user id
       - PGID=1000 # change this to your group id
-    env_file: stack.env
+    env_file:
+      - stack.env
