@@ -14,7 +14,7 @@ except (TypeError, AttributeError):
 ENVIRONMENT = config.ENVIRONMENT
 WORKING_DIR = config.WORKING_DIR
 BACKEND_DIR = config.BACKEND_DIR
-USE_SSL     = config.USE_SSL
+# USE_SSL     = config.USE_SSL
 
 TITLE = 'YouTube Recycle Bin'
 
@@ -409,10 +409,12 @@ else:
         'reload':False,
         'favicon':f'/{WORKING_DIR}/favicon.ico',
         'port':8080}
-    if USE_SSL:
-        print("GUI: Using SSL...")
-        SSL_CERT_PATH = config.SSL_CERT_PATH
-        server_config = server_config | {
-            'ssl_certfile':f'{SSL_CERT_PATH}/domain.cert.pem',
-            'ssl_keyfile' :f'{SSL_CERT_PATH}/private.key.pem'}
+    # TODO: Figure out SSL
+    # if USE_SSL:
+        
+    #     print("GUI: Using SSL...")
+    #     SSL_CERT_PATH = config.SSL_CERT_PATH
+    #     server_config = server_config | {
+    #         'ssl_certfile':f'{SSL_CERT_PATH}/domain.cert.pem',
+    #         'ssl_keyfile' :f'{SSL_CERT_PATH}/private.key.pem'}
     ui.run(**server_config)
