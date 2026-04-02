@@ -5,11 +5,13 @@ services:
     build: .
     ports:
       - 8080:8080
+      - 8443:8443
+      - 443:443
     volumes:
-      - /:/app # mounting local app directory
+      - ./:/app # mounting local app directory
+      - ${SSL_CERT_PATH}:/etc/ssl/certs:ro # get SSL certs
     environment:
       - PUID=1000 # change this to your user id
       - PGID=1000 # change this to your group id
     env_file:
-      - stack.env
-    # network_mode: "container:gluetun"
+      - stack.env # get .env from portainer

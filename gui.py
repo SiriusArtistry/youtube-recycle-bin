@@ -11,8 +11,10 @@ except (TypeError, AttributeError):
     VERBOSE = True
     ui.navigate.to('/no-lead')
 
-ENVIRONMENT = os.environ.get('ENVIRONMENT','local')
-WORKING_DIR = os.environ.get('WORKING_DIR','img/')
+ENVIRONMENT = config.ENVIRONMENT
+WORKING_DIR = config.WORKING_DIR
+BACKEND_DIR = config.BACKEND_DIR
+USE_SSL     = config.USE_SSL
 
 TITLE = 'YouTube Recycle Bin'
 
@@ -30,7 +32,7 @@ def error_page(exception: Exception) -> None:
 def raise_filenotfound_error():
     gui_style()
     if not config.lds:
-       raise FileNotFoundError(f'Could not find leads file in \'{os.environ.get('BACKEND_DIR','docs/')}\'...')
+       raise FileNotFoundError(f'Could not find leads file in \'{BACKEND_DIR}\'...')
     else:
         ui.navigate.to('/')
 
@@ -396,9 +398,21 @@ def about_page():
         ui.label(device_info.get_device_info()).style('color: gray')
 
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
+base_config = {'title':TITLE, 'storage_secret':TITLE}
+nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
+    
 if ENVIRONMENT == 'local':
-    nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-    ui.run(title=TITLE,storage_secret=TITLE)
+    ui.run(**base_config)
 else:
-    nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-    ui.run(title=TITLE,storage_secret=TITLE,host='0.0.0.0', port=8080, reload=False, favicon=f'/{WORKING_DIR}/favicon.ico')
+    server_config = base_config | {
+        'host':'0.0.0.0',
+        'reload':False,
+        'favicon':f'/{WORKING_DIR}/favicon.ico',
+        'port':[8080,443][USE_SSL]}
+    if USE_SSL:
+        print("GUI: Using SSL...")
+        SSL_CERT_PATH = config.SSL_CERT_PATH
+        server_config = server_config | {
+            'ssl_certfile':f'{SSL_CERT_PATH}/domain.cert.pem',
+            'ssl_keyfile' :f'{SSL_CERT_PATH}/private.key.pem'}
+    ui.run(**server_config)
