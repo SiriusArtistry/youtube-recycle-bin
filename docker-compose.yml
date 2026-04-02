@@ -5,8 +5,8 @@ services:
     build: .
     ports:
       - 8080:8080
-      - 8443:8443/udp
-      - 443:443/udp
+      # - 8443:8443/udp
+      # - 443:443/udp
     volumes:
       - ./:/app # mounting local app directory
       - ${SSL_CERT_PATH}:/etc/ssl/certs:ro # get SSL certs

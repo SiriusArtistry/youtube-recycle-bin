@@ -408,7 +408,7 @@ else:
         'host':'0.0.0.0',
         'reload':False,
         'favicon':f'/{WORKING_DIR}/favicon.ico',
-        'port':[8080,443][USE_SSL]}
+        'port':8080}
     if USE_SSL:
         print("GUI: Using SSL...")
         SSL_CERT_PATH = config.SSL_CERT_PATH
