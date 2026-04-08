@@ -196,7 +196,10 @@ def main_page():
         gui_update_params.refresh()
 
     def gui_cat_select():
-        nicegui_app.storage.user['lead'], nicegui_app.storage.user['params'] = search_parse.cat_select(nicegui_app.storage.user['cat'])
+        try:
+            nicegui_app.storage.user['lead'], nicegui_app.storage.user['params'] = search_parse.cat_select(nicegui_app.storage.user['cat'])
+        except (RuntimeError):
+            ui.navigate.to('/search-error')
         gui_lead_header.refresh()
 
     def get_params():
