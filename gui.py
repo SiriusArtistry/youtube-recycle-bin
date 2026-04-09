@@ -50,11 +50,6 @@ def raise_search_error():
     else:
         ui.navigate.to('/')
 
-@ui.page('/404')
-def not_found_page():
-    gui_style()
-    common_header()
-
 @contextmanager
 def disable(button: ui.button):
     button.disable()
@@ -403,6 +398,17 @@ def about_page():
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 base_config = {'title':TITLE, 'storage_secret':TITLE}
 nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
+
+@ui.page('/{path:path}')
+def not_found_page(path: str):
+    gui_style()
+    common_header()
+    # ui.status_code(404)
+    with ui.column().classes('absolute-center items-center gap-8 w-auto'):
+        ui.label('404').classes('text-h1')
+        ui.icon('error_outline', size='xl').style('color: gray')
+        ui.label(f'This page does not exist...').classes('text-2xl').style('color: gray')
+        ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes('w-40px justify-self-center')
     
 if ENVIRONMENT == 'local':
     ui.run(**base_config)
