@@ -298,7 +298,7 @@ def main_page():
                         with ui.card().tight().props('flat').style(f'max-width: full; max-height: 280px').classes(f'bg-secondary{layout_class}'):
                             img_class = ['full','sm'][list_view]
                             with ui.image(tmb[-1]).classes(f'aspect-180/101; max-h-md max-w-{img_class}'):
-                                ui.label(dr).classes(f'text-right rounded-md text-{flat_color} text-xs font-semibold p-1 right-4 bottom-2')
+                                ui.label(dr).classes(f'text-right rounded-md text-white text-xs font-semibold p-1 right-4 bottom-2')
                             with ui.card_section():
                                 ui.label(ti).style(f'color: {flat_color}; font-weight: 1000')
                                 with ui.row().style('color: grey'):
