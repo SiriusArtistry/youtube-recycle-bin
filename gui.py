@@ -64,9 +64,9 @@ def gui_style():
     # TODO: Get dark_mode preference from system
     dark_mode = nicegui_app.storage.user.get('dark_mode', True)
     gui_color_primary   = ['#FFFFFF','#212121']
-    gui_color_secondary = ['#FFFFFF','#1D1D1D']
+    gui_color_secondary = ["#F0F0F0",'#1D1D1D']
     gui_color_accent    = ['#FF0033','#FF0033']
-    gui_color_page      = ['#FFFFFF','#111111']
+    gui_color_page      = ["#FDFDFD",'#111111']
     ui.colors(primary   = gui_color_primary[dark_mode], 
               secondary = gui_color_secondary[dark_mode], 
               accent    = gui_color_accent[dark_mode], 
@@ -141,24 +141,30 @@ def common_header():
             ui.button(on_click=lambda: left_drawer.toggle(), icon='menu').props(f'flat color={flat_color}').classes('md:px-0')
             # ui.label('YouTube Recycle Bin')
             with ui.link(target='/'):
-                ui.interactive_image(f'{WORKING_DIR}YTRB_logo_beta.png').style('max-width: 100px').classes('display:block')
+                ui.interactive_image(f'{WORKING_DIR}YTRB_logo_beta_{flat_color}.png').style('max-width: 100px').classes('display:block')
         header_content()
     
     with ui.left_drawer(value=False).classes(f'disable-scrollbar').props('width=60') as left_drawer:
         @ui.refreshable
         def drawer_content():
             with ui.column().classes('h-full w-full'):
-                with ui.button(icon=dark_icons[dark_mode], on_click=lambda: (toggle_button(dark_view_btn,setting='dark_mode',icons=dark_icons), gui_style.refresh(), header_content.refresh(), drawer_content.refresh())).props(f'flat color={flat_color}').classes('w-full') as dark_view_btn:
+                with ui.button(icon=dark_icons[dark_mode], on_click=lambda: (
+                    toggle_button(dark_view_btn,setting='dark_mode',icons=dark_icons), 
+                    gui_style.refresh(), 
+                    header_content.refresh(), 
+                    drawer_content.refresh(),
+                    ui.navigate.reload()
+                    )).props(f'flat color={flat_color}').classes('w-full') as dark_view_btn:
                     ui.tooltip(['Light Mode','Dark Mode'][dark_mode]).props('delay="1000"')
                 ui.space()
                 with ui.link(target='https://github.com/zauberzeug/nicegui',new_tab=True):
                     with ui.interactive_image('https://nicegui.io/logo.png').classes('w-full h-auto invert'):
                         ui.tooltip('Built with NiceGUI').props('delay="1000" anchor="center right" self="center left"')
                 with ui.link(target='https://github.com/SiriusArtistry/youtube-recycle-bin',new_tab=True):
-                    with ui.interactive_image(f'{WORKING_DIR}github-mark-white.png').classes('w-full h-auto'):
+                    with ui.interactive_image(f'{WORKING_DIR}github_{flat_color}.png').classes('w-full h-auto'):
                         ui.tooltip('Source code on Github').props('delay="1000" anchor="center right" self="center left"')
                 with ui.link(target='/about'):
-                    with ui.icon('info',color='white', size='25px'):
+                    with ui.icon('info',color=flat_color, size='25px'):
                         ui.tooltip('About').props('delay="1000" anchor="center right" self="center left"')
         drawer_content()
 
@@ -254,12 +260,13 @@ def main_page():
                 ui.label(info)
                 ui.space()
                 grid_icons = ['list','grid_view']
-                with ui.button(icon=grid_icons[nicegui_app.storage.user['list_view']], on_click=lambda: (toggle_button(list_view_btn,setting='list_view',icons=grid_icons), gui_load_cards.refresh())).props('flat color=white') as list_view_btn:
+                with ui.button(icon=grid_icons[nicegui_app.storage.user['list_view']], on_click=lambda: (toggle_button(list_view_btn,setting='list_view',icons=grid_icons), gui_load_cards.refresh())).props(f'flat color={flat_color}') as list_view_btn:
                     ui.tooltip('Toggle View').props('delay="1000"')
                 YouTubeLink(nicegui_app.storage.user['last_search'][1])
     
     @ui.refreshable
     def gui_load_cards():
+        flat_color = ['black','white'][dark_mode]
         global try_again_row
         if nicegui_app.storage.user['results'] and isinstance(nicegui_app.storage.user['results'],list):
             if VERBOSE: print(f"GUI: FETCHING RESULTS...")
@@ -291,9 +298,9 @@ def main_page():
                         with ui.card().tight().props('flat').style(f'max-width: full; max-height: 280px').classes(f'bg-secondary{layout_class}'):
                             img_class = ['full','sm'][list_view]
                             with ui.image(tmb[-1]).classes(f'aspect-180/101; max-h-md max-w-{img_class}'):
-                                ui.label(dr).classes('text-right rounded-md text-white text-xs font-semibold p-1 right-4 bottom-2')
+                                ui.label(dr).classes(f'text-right rounded-md text-{flat_color} text-xs font-semibold p-1 right-4 bottom-2')
                             with ui.card_section():
-                                ui.label(ti).style('color: white; font-weight: 1000')
+                                ui.label(ti).style(f'color: {flat_color}; font-weight: 1000')
                                 with ui.row().style('color: grey'):
                                     ui.label(vw)
                                     ui.label(up)
@@ -359,9 +366,9 @@ def main_page():
                 get_params()
 
     with main_header:
-        with ui.button(on_click=lambda: gui_randomize(), icon='casino').props('flat color=white'):
+        with ui.button(on_click=lambda: gui_randomize(), icon='casino').props(f'flat color={flat_color}'):
             ui.tooltip('Randomize').props('delay="1000"')
-        with ui.button(icon=lock_icons[nicegui_app.storage.user['cat_lock']], on_click=lambda: toggle_button(cat_lock_btn,setting='cat_lock',icons=lock_icons)).props('flat color=white') as cat_lock_btn:
+        with ui.button(icon=lock_icons[nicegui_app.storage.user['cat_lock']], on_click=lambda: toggle_button(cat_lock_btn,setting='cat_lock',icons=lock_icons)).props(f'flat color={flat_color}') as cat_lock_btn:
             ui.tooltip('Lock Category').props('delay="1000"')
         with ui.select(options=list(config.cats),on_change=lambda: gui_cat_select()).bind_value(nicegui_app.storage.user,'cat'):
             ui.tooltip('Category').props('delay="1000"')
