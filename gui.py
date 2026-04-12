@@ -399,7 +399,7 @@ print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 base_config = {'title':TITLE, 'storage_secret':TITLE}
 nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
 
-@ui.page('/{path:path}')
+@ui.page('/{path}')
 def not_found_page(path: str):
     gui_style()
     common_header()
