@@ -14,7 +14,6 @@ except (TypeError, AttributeError):
 ENVIRONMENT = config.ENVIRONMENT
 WORKING_DIR = config.WORKING_DIR
 BACKEND_DIR = config.BACKEND_DIR
-# USE_SSL     = config.USE_SSL
 
 TITLE = 'YouTube Recycle Bin'
 
@@ -26,7 +25,7 @@ def error_page(exception: Exception) -> None:
         ui.icon('error_outline', size='xl').style('color: gray')
         ui.label(f'Encountered an issue...').classes('text-2xl').style('color: gray')
         ui.code(str(exception)).classes('w-auto')
-        ui.button('Try Again',on_click=lambda:ui.navigate.to('/')).classes('w-40px justify-self-center')
+        ui.button('Try Again',on_click=lambda:ui.navigate.to('/')).classes(f'w-40px justify-self-center !text-{flat_color}')
 
 @ui.page('/no-lead')
 def raise_filenotfound_error():
@@ -92,30 +91,13 @@ def gui_init():
     else:
         ui.navigate.to('/no-lead')
 
-class YouTubeLink(ui.link):
-    def __init__(self, target = '', text = 'Go to Youtube', new_tab = True):
-        super().__init__(text, f'https://www.youtube.com/results?search_query={target}', new_tab)
-        ui.add_css(f"""
-            .ext[href^="http"]::after {{
-                content: "";
-                display: inline-block;
-                width: 0.8em;
-                height: 0.8em;
-                margin-left: 0.25em;
-                background-size: 100%;
-                background-image: url('{WORKING_DIR}external-link-26.png');
-                filter: invert(100%);
-            }}
-        """)
-        self.classes('text-accent ext w-40px')
-
 def toggle_button(button_element,setting,icons=['toggle_off','toggle_on']):
     nicegui_app.storage.user[setting] = not nicegui_app.storage.user[setting]
     button_element.set_icon(icons[nicegui_app.storage.user[setting]])
     if VERBOSE: print(f'GUI: Setting \'{setting}\' toggled to {nicegui_app.storage.user[setting]} ')
 
 def common_header():
-    global main_header
+    global main_header, dark_mode, flat_color
     ui.add_head_html('''
         <style>
             /* For Chrome, Safari, Edge, Opera */
@@ -168,6 +150,24 @@ def common_header():
                         ui.tooltip('About').props('delay="1000" anchor="center right" self="center left"')
         drawer_content()
 
+class YouTubeLink(ui.link):
+    def __init__(self, target = '', text = 'Go to Youtube', new_tab = True):
+        filter_invert = ['50%','100%'][dark_mode]
+        super().__init__(text, f'https://www.youtube.com/results?search_query={target}', new_tab)
+        ui.add_css(f"""
+            .ext[href^="http"]::after {{
+                content: "";
+                display: inline-block;
+                width: 0.8em;
+                height: 0.8em;
+                margin-left: 0.25em;
+                background-size: 100%;
+                background-image: url('{WORKING_DIR}external-link-26.png');
+                filter: invert({filter_invert});
+            }}
+        """)
+        self.classes('text-accent ext w-40px')
+
 @ui.page('/')
 def main_page():
     if VERBOSE: print('.'*40+'\nGUI: MAIN PAGE')
@@ -177,7 +177,6 @@ def main_page():
     common_header()
     lock_icons = ['lock_open','lock']
     dark_mode = nicegui_app.storage.user.get('dark_mode', True)
-    flat_color = ['black','white'][dark_mode]
 
     @ui.refreshable
     def gui_lead_header():
@@ -266,7 +265,6 @@ def main_page():
     
     @ui.refreshable
     def gui_load_cards():
-        flat_color = ['black','white'][dark_mode]
         global try_again_row
         if nicegui_app.storage.user['results'] and isinstance(nicegui_app.storage.user['results'],list):
             if VERBOSE: print(f"GUI: FETCHING RESULTS...")
@@ -274,7 +272,7 @@ def main_page():
             list_view = nicegui_app.storage.user['list_view']
             layout = ['columns','rows'][list_view]
             layout_class = ['',' flex-row no-wrap'][list_view]
-            layout_style = ['100%','100%'][list_view]
+            layout_style = ['500px','100%'][list_view]
             with ui.grid().classes('w-full').style(f'grid-template-{layout}: repeat(auto-fit, minmax(300px, 1fr))'):
                 for result in results:
                     if result['thumbnails']:
@@ -326,7 +324,7 @@ def main_page():
                         ui.space()
                         YouTubeLink(nicegui_app.storage.user['last_search'][1])
                     with ui.row() as try_again_row:
-                        ui.button('Try Again',on_click=lambda e: gui_try_again(e.sender)).classes('w-40px justify-self-center').set_enabled(nicegui_app.storage.user['allow_try_again'])
+                        ui.button('Try Again',on_click=lambda e: gui_try_again(e.sender)).classes(f'w-40px justify-self-center !text-{flat_color}').set_enabled(nicegui_app.storage.user['allow_try_again'])
 
     async def gui_search_youtube(button: ui.button) -> None:
         with disable(button):
@@ -402,20 +400,19 @@ def about_page():
         ui.label(nicegui_app.storage.browser['id']).style('color: gray')
         ui.label(device_info.get_device_info()).style('color: gray')
 
-print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
-base_config = {'title':TITLE, 'storage_secret':TITLE}
-nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-
 @ui.page('/{path}')
 def not_found_page(path: str):
     gui_style()
     common_header()
-    # ui.status_code(404)
     with ui.column().classes('absolute-center items-center gap-8 w-auto'):
         ui.label('404').classes('text-h1')
         ui.icon('error_outline', size='xl').style('color: gray')
         ui.label(f'This page does not exist...').classes('text-2xl').style('color: gray')
-        ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes('w-40px justify-self-center')
+        ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes(f'w-40px justify-self-center !text-{flat_color}')
+
+print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
+base_config = {'title':TITLE, 'storage_secret':TITLE}
+nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
     
 if ENVIRONMENT == 'local':
     ui.run(**base_config)
@@ -425,12 +422,4 @@ else:
         'reload':False,
         'favicon':f'/{WORKING_DIR}/favicon.ico',
         'port':8080}
-    # TODO: Figure out SSL
-    # if USE_SSL:
-        
-    #     print("GUI: Using SSL...")
-    #     SSL_CERT_PATH = config.SSL_CERT_PATH
-    #     server_config = server_config | {
-    #         'ssl_certfile':f'{SSL_CERT_PATH}/domain.cert.pem',
-    #         'ssl_keyfile' :f'{SSL_CERT_PATH}/private.key.pem'}
     ui.run(**server_config)
