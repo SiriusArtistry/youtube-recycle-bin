@@ -421,6 +421,6 @@ else:
     server_config = base_config | {
         'host':'0.0.0.0',
         'reload':False,
-        'favicon':f'/{WORKING_DIR}/favicon.ico',
+        'favicon':f'/favicon.ico',
         'port':8080}
     ui.run(**server_config)
