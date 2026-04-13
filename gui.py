@@ -116,6 +116,7 @@ def common_header():
     dark_mode = nicegui_app.storage.user.get('dark_mode', True)
     dark_icons = ['light_mode','dark_mode']
     flat_color = ['black','white'][dark_mode]
+    img_invert = ['','invert'][dark_mode]
     reveal = 'reveal' if device_info.is_mobile() else ''
     with ui.header().props(f'{reveal}').classes(replace='gap-4 row items-center min-h-14 px-4 grid-rows-1 grid-flow-col absolue-full') as main_header:
         @ui.refreshable
@@ -140,13 +141,13 @@ def common_header():
                     ui.tooltip(['Light Mode','Dark Mode'][dark_mode]).props('delay="1000"')
                 ui.space()
                 with ui.link(target='https://github.com/zauberzeug/nicegui',new_tab=True):
-                    with ui.interactive_image('https://nicegui.io/logo.png').classes('w-full h-auto invert'):
+                    with ui.interactive_image('https://nicegui.io/logo.png').classes(f'w-full h-auto {img_invert}'):
                         ui.tooltip('Built with NiceGUI').props('delay="1000" anchor="center right" self="center left"')
                 with ui.link(target='https://github.com/SiriusArtistry/youtube-recycle-bin',new_tab=True):
-                    with ui.interactive_image(f'{WORKING_DIR}github_{flat_color}.png').classes('w-full h-auto'):
+                    with ui.interactive_image(f'https://cdn.jsdelivr.net/gh/selfhst/icons@main/png/github.png').classes(f'w-full h-auto {img_invert}'):
                         ui.tooltip('Source code on Github').props('delay="1000" anchor="center right" self="center left"')
                 with ui.link(target='/about'):
-                    with ui.icon('info',color=flat_color, size='25px'):
+                    with ui.icon('info',color=flat_color, size='32px'):
                         ui.tooltip('About').props('delay="1000" anchor="center right" self="center left"')
         drawer_content()
 
