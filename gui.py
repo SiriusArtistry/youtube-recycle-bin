@@ -403,6 +403,8 @@ def about_page():
 
 @ui.page('/{path}')
 def not_found_page(path: str):
+    if path == 'favicon.ico':
+        return
     gui_style()
     common_header()
     with ui.column().classes('absolute-center items-center gap-8 w-auto'):
@@ -412,7 +414,7 @@ def not_found_page(path: str):
         ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes(f'w-40px justify-self-center !text-{flat_color}')
 
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
-base_config = {'title':TITLE, 'storage_secret':TITLE}
+base_config = {'title':TITLE, 'storage_secret':TITLE,'favicon':'./favicon.ico'}
 nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
     
 if ENVIRONMENT == 'local':
@@ -421,6 +423,6 @@ else:
     server_config = base_config | {
         'host':'0.0.0.0',
         'reload':False,
-        'favicon':f'/favicon.ico',
+        'favicon':f'favicon.ico',
         'port':8080}
     ui.run(**server_config)
