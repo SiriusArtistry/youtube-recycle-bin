@@ -414,9 +414,9 @@ def not_found_page(path: str):
         ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes(f'w-40px justify-self-center !text-{flat_color}')
 
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
-base_config = {'title':TITLE, 'storage_secret':TITLE,'favicon':'favicon.ico'}
+nicegui_app.add_static_file(local_file='./favicon.ico')
 nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-nicegui_app.add_static_file('favicon.ico', '/favicon.ico')
+base_config = {'title':TITLE, 'storage_secret':TITLE,'favicon':'static/favicon.ico'}
     
 if ENVIRONMENT == 'local':
     ui.run(**base_config)
