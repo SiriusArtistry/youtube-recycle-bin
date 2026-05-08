@@ -8,7 +8,5 @@ COPY requirements.txt .
 RUN pip install -r requirements.txt
 # Copies the current directory `.` in the project to the workdir `.` in the image
 COPY . .
-# Exposes Port
-EXPOSE 8080
 # # Sets the default command for the container
 CMD ["python", "gui.py"]
