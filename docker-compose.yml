@@ -4,14 +4,11 @@ services:
     restart: always
     build: .
     ports:
-      - 8080:8080
-      # - 8443:8443/udp
-      # - 443:443/udp
+      - ${APP_PORT}:${APP_PORT}
     volumes:
       - ./:/app # mounting local app directory
       - ${SSL_CERT_PATH}:/etc/ssl/certs:ro # get SSL certs
     environment:
+      - APP_PORT=${APP_PORT} # pass APP_PORT to nicegui
       - PUID=1000 # change this to your user id
       - PGID=1000 # change this to your group id
-    env_file:
-      - stack.env # get .env from portainer
