@@ -414,15 +414,20 @@ def not_found_page(path: str):
         ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes(f'w-40px justify-self-center !text-{flat_color}')
 
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
-nicegui_app.add_static_file(local_file='./favicon.ico')
+base_config = {'title':TITLE, 'storage_secret':TITLE,'host':'0.0.0.0','port':config.APP_PORT}
 nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
-base_config = {'title':TITLE, 'storage_secret':TITLE,'favicon':'static/favicon.ico'}
-    
+
+# TODO: Figure out why SSL isn't working
 if ENVIRONMENT == 'local':
     ui.run(**base_config)
 else:
     server_config = base_config | {
-        'host':'0.0.0.0',
         'reload':False,
-        'port':8080}
+        'favicon':f'/{WORKING_DIR}/favicon.ico'}
+    # if USE_SSL:
+    #     print("GUI: Using SSL...")
+    #     SSL_CERT_PATH = config.SSL_CERT_PATH
+    #     server_config = server_config | {
+    #         'ssl_certfile':f'{SSL_CERT_PATH}/domain.cert.pem',
+    #         'ssl_keyfile' :f'{SSL_CERT_PATH}/private.key.pem'}
     ui.run(**server_config)
