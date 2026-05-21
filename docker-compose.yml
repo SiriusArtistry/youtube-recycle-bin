@@ -6,7 +6,7 @@ services:
     ports:
       - ${APP_PORT}:${APP_PORT}
     volumes:
-      - ./:/app # mounting local app directory
+      # - ./:/app # mounting local app directory
       - ${SSL_CERT_PATH}:/etc/ssl/certs:ro # get SSL certs
     environment:
       - APP_PORT=${APP_PORT} # pass APP_PORT to nicegui
