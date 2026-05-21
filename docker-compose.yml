@@ -1,6 +1,6 @@
 services:
   nicegui:
-    image: zauberzeug/nicegui:latest
+    # image: zauberzeug/nicegui:latest
     restart: always
     build: .
     ports:
@@ -12,3 +12,9 @@ services:
       - APP_PORT=${APP_PORT} # pass APP_PORT to nicegui
       - PUID=1000 # change this to your user id
       - PGID=1000 # change this to your group id
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+        reservations:
+          memory: 256M
