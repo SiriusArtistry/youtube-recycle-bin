@@ -1,5 +1,6 @@
 import config, os, search_parse, search_youtube, json_file, device_info
 from nicegui import app as nicegui_app, ui, run
+from fastapi.responses import FileResponse
 from contextlib import contextmanager
 
 print('\n'*20)
@@ -404,7 +405,7 @@ def about_page():
 @ui.page('/{path}')
 def not_found_page(path: str):
     if path == 'favicon.ico':
-        return
+        return FileResponse(f"{WORKING_DIR}favicon.ico")
     gui_style()
     common_header()
     with ui.column().classes('absolute-center items-center gap-8 w-auto'):
@@ -414,16 +415,15 @@ def not_found_page(path: str):
         ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes(f'w-40px justify-self-center !text-{flat_color}')
 
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
-base_config = {'title':TITLE, 'storage_secret':TITLE,'host':'0.0.0.0','port':config.APP_PORT}
-nicegui_app.add_static_files(f"/{WORKING_DIR}", f"{WORKING_DIR}")
+base_config = {'title':TITLE, 'storage_secret':TITLE,'host':'0.0.0.0','port':config.APP_PORT,'favicon':f'{WORKING_DIR}favicon.ico'}
+nicegui_app.add_static_files(f"{WORKING_DIR}", f"{WORKING_DIR}")
 
 # TODO: Figure out why SSL isn't working
 if ENVIRONMENT == 'local':
     ui.run(**base_config)
 else:
     server_config = base_config | {
-        'reload':False,
-        'favicon':f'/{WORKING_DIR}/favicon.ico'}
+        'reload':False}
     # if USE_SSL:
     #     print("GUI: Using SSL...")
     #     SSL_CERT_PATH = config.SSL_CERT_PATH
