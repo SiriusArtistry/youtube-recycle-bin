@@ -9,9 +9,12 @@ services:
       # - ./:/app # mounting local app directory
       - ${SSL_CERT_PATH}:/etc/ssl/certs:ro # get SSL certs
     environment:
-      - APP_PORT=${APP_PORT} # pass APP_PORT to nicegui
+      - APP_PORT=${APP_PORT}        # pass APP_PORT to nicegui
+      - ENVIRONMENT=${ENVIRONMENT}  # pass ENVIRONMENT to nicegui
       - PUID=1000 # change this to your user id
       - PGID=1000 # change this to your group id
+    env_file:
+      - .env.dockhand
     deploy:
       resources:
         limits:
