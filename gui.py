@@ -22,7 +22,7 @@ TITLE = 'YouTube Recycle Bin'
 if WEB_ID:
     ui.add_head_html(f'''
         <script defer 
-                src="https://umami.siriusartistry.io" 
+                src="https://umami.siriusartistry.io/script.js" 
                 data-website-id="{WEB_ID}">
         </script>
         ''')
