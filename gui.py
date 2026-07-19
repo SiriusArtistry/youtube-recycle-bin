@@ -15,8 +15,16 @@ except (TypeError, AttributeError):
 ENVIRONMENT = config.ENVIRONMENT
 WORKING_DIR = config.WORKING_DIR
 BACKEND_DIR = config.BACKEND_DIR
+WEB_ID      = config.WEB_ID
 
 TITLE = 'YouTube Recycle Bin'
+
+ui.add_head_html(f'''
+    <script defer 
+            src="https://umami.siriusartistry.io" 
+            data-website-id={WEB_ID}>
+    </script>
+    ''')
 
 @nicegui_app.on_page_exception
 def error_page(exception: Exception) -> None:
@@ -179,6 +187,7 @@ def main_page():
     common_header()
     lock_icons = ['lock_open','lock']
     dark_mode = nicegui_app.storage.user.get('dark_mode', True)
+    show_params = False
 
     @ui.refreshable
     def gui_lead_header():
@@ -365,21 +374,31 @@ def main_page():
             else:
                 get_params()
 
+    def toggle_params():
+        pass
+
     with main_header:
         with ui.button(on_click=lambda: gui_randomize(), icon='casino').props(f'flat color={flat_color}'):
             ui.tooltip('Randomize').props('delay="1000"')
-        with ui.button(icon=lock_icons[nicegui_app.storage.user['cat_lock']], on_click=lambda: toggle_button(cat_lock_btn,setting='cat_lock',icons=lock_icons)).props(f'flat color={flat_color}') as cat_lock_btn:
-            ui.tooltip('Lock Category').props('delay="1000"')
-        with ui.select(options=list(config.cats),on_change=lambda: gui_cat_select()).bind_value(nicegui_app.storage.user,'cat'):
-            ui.tooltip('Category').props('delay="1000"')
-        
-        gui_lead_header()
-        get_params()
-        gui_update_params()
 
-        ui.space()
-        with ui.number(label='Views',value=nicegui_app.storage.user['lvt'],precision=0,min=0).bind_value(nicegui_app.storage.user,'lvt').classes('max-w-15 disable-scrollbars'):
-            ui.tooltip('Max Viewcount').props('delay="1000"')
+        if show_params:
+            with ui.button(icon=lock_icons[nicegui_app.storage.user['cat_lock']], on_click=lambda: toggle_button(cat_lock_btn,setting='cat_lock',icons=lock_icons)).props(f'flat color={flat_color}') as cat_lock_btn:
+                ui.tooltip('Lock Category').props('delay="1000"')
+            with ui.select(options=list(config.cats),on_change=lambda: gui_cat_select()).bind_value(nicegui_app.storage.user,'cat'):
+                ui.tooltip('Category').props('delay="1000"')
+            
+            gui_lead_header()
+            get_params()
+            gui_update_params()
+
+            ui.space()
+            with ui.number(label='Views',value=nicegui_app.storage.user['lvt'],precision=0,min=0).bind_value(nicegui_app.storage.user,'lvt').classes('max-w-15 disable-scrollbars'):
+                ui.tooltip('Max Viewcount').props('delay="1000"')
+        else:
+            with ui.button(on_click=lambda: toggle_params(), icon='tune').props(f'flat color={flat_color}'):
+                        ui.tooltip('Parameters').props('delay="1000"')
+            ui.space()
+
         with ui.button(icon='search',on_click=lambda e:gui_search_youtube(e.sender)).props('flat color=accent') as search_btn:
             ui.tooltip('Search').props('delay="1000"')
 
