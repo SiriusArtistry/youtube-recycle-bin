@@ -2,7 +2,7 @@ import json_file as jf
 import os
 
 def init():
-    global lds, cats, lvt, ENVIRONMENT, APP_PORT, WORKING_DIR, BACKEND_DIR, USE_SSL, SSL_CERT_PATH, VERBOSE
+    global lds, cats, lvt, ENVIRONMENT, APP_PORT, WORKING_DIR, BACKEND_DIR, USE_SSL, SSL_CERT_PATH, WEB_ID, VERBOSE
 
     VERBOSE = os.environ.get('VERBOSE',False)
     ENVIRONMENT = os.environ.get('ENVIRONMENT','local')
