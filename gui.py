@@ -19,12 +19,15 @@ WEB_ID      = config.WEB_ID
 
 TITLE = 'YouTube Recycle Bin'
 
-ui.add_head_html(f'''
-    <script defer 
-            src="https://umami.siriusartistry.io" 
-            data-website-id={WEB_ID}>
-    </script>
-    ''')
+if WEB_ID:
+    ui.add_head_html(f'''
+        <script defer 
+                src="https://umami.siriusartistry.io" 
+                data-website-id="{WEB_ID}">
+        </script>
+        ''')
+else:
+    print("GUI: Warning: Umami web ID not set. Analytics disabled.")
 
 @nicegui_app.on_page_exception
 def error_page(exception: Exception) -> None:
