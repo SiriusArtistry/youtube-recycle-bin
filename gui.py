@@ -26,8 +26,9 @@ if WEB_ID:
                 data-website-id="{WEB_ID}">
         </script>
         ''')
+    print(f"GUI: Sending analytics to Umami Web ID: {WEB_ID}")
 else:
-    print("GUI: Warning: Umami web ID not set. Analytics disabled.")
+    print("GUI: Warning: Umami Web ID not set. Analytics disabled.")
 
 @nicegui_app.on_page_exception
 def error_page(exception: Exception) -> None:

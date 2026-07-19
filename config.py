@@ -15,4 +15,3 @@ def init():
     lds = jf.leads()
     cats = lds.keys()
     if VERBOSE: print("CFG: GOT ALL LEADS...")
-    if VERBOSE and WEB_ID: print(f'CFG: Website ID: {WEB_ID}')
