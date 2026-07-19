@@ -432,7 +432,7 @@ if WEB_ID:
                 src="https://umami.siriusartistry.io/script.js" 
                 data-website-id="{WEB_ID}">
         </script>
-        ''')
+        ''', shared=True)
     print(f"GUI: Sending analytics to Umami Web ID \'{WEB_ID}\'")
 else:
     print("GUI: Warning: Umami Web ID not set. Analytics disabled.")
