@@ -3,7 +3,7 @@ from nicegui import app as nicegui_app, ui, run
 from fastapi.responses import FileResponse
 from contextlib import contextmanager
 
-print('\n'*20)
+print('\n'*1)
 print('*'*40+'\nGUI: STARTING APPLICATION...\n'+'*'*40)
 try:
     config.init()
