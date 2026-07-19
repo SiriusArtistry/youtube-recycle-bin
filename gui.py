@@ -19,17 +19,6 @@ WEB_ID      = config.WEB_ID
 
 TITLE = 'YouTube Recycle Bin'
 
-if WEB_ID:
-    ui.add_head_html(f'''
-        <script defer 
-                src="https://umami.siriusartistry.io/script.js" 
-                data-website-id="{WEB_ID}">
-        </script>
-        ''')
-    print(f"GUI: Sending analytics to Umami Web ID: {WEB_ID}")
-else:
-    print("GUI: Warning: Umami Web ID not set. Analytics disabled.")
-
 @nicegui_app.on_page_exception
 def error_page(exception: Exception) -> None:
     common_header()
@@ -436,6 +425,17 @@ def not_found_page(path: str):
         ui.icon('error_outline', size='xl').style('color: gray')
         ui.label(f'This page does not exist...').classes('text-2xl').style('color: gray')
         ui.button('Go Home',on_click=lambda:ui.navigate.to('/')).classes(f'w-40px justify-self-center !text-{flat_color}')
+
+if WEB_ID:
+    ui.add_head_html(f'''
+        <script defer 
+                src="https://umami.siriusartistry.io/script.js" 
+                data-website-id="{WEB_ID}">
+        </script>
+        ''')
+    print(f"GUI: Sending analytics to Umami Web ID \'{WEB_ID}\'")
+else:
+    print("GUI: Warning: Umami Web ID not set. Analytics disabled.")
 
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 base_config = {'title':TITLE, 'storage_secret':TITLE,'host':'0.0.0.0','port':config.APP_PORT,'favicon':f'{WORKING_DIR}favicon.ico'}
