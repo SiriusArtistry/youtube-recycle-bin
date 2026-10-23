@@ -180,7 +180,7 @@ def main_page():
     common_header()
     lock_icons = ['lock_open','lock']
     dark_mode = nicegui_app.storage.user.get('dark_mode', True)
-    show_params = False
+    show_params = True
 
     @ui.refreshable
     def gui_lead_header():
