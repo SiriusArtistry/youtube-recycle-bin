@@ -9,6 +9,9 @@ services:
     volumes:
       # - ./:/app # mounting local app directory
       - ${SSL_CERT_PATH}:/etc/ssl/certs:ro # get SSL certs
+    labels:
+      # track code changes via Git triggers without querying public registries
+      - "wud.watch.mode=local"
     environment:
       - APP_PORT=${APP_PORT}        # pass APP_PORT to nicegui
       - ENVIRONMENT=${ENVIRONMENT}  # pass ENVIRONMENT to nicegui
