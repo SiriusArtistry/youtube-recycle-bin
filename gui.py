@@ -429,7 +429,7 @@ def not_found_page(path: str):
 if WEB_ID:
     ui.add_head_html(f'''
         <script defer 
-                src="https://umami.siriusartistry.io/script.js" 
+                src="https://metrics.siriusartistry.io/script.js" 
                 data-website-id="{WEB_ID}">
         </script>
         ''', shared=True)
