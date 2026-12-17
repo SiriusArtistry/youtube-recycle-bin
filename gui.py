@@ -437,9 +437,26 @@ if WEB_ID:
 else:
     print("GUI: Warning: Umami Web ID not set. Analytics disabled.")
 
+# OG Meta Tags
+ui.add_head_html('''
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Enter YouTube's Recycle Bin" />
+    <meta property="og:description" content="The internet's largest video graveyard" />
+    <meta property="og:url" content="https://recyclebin.siriusartistry.io/" />
+    <meta property="og:image" content="https://recyclebin.siriusartistry.io/img/YTRB_logo_beta_white.png" />
+    <meta name="theme-color" content="#ED1C24" />
+    
+    <!-- Twitter / Large Card Support -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="YouTube Recycle Bin" />
+    <meta name="twitter:description" content="The internet's largest video graveyard" />
+    <meta name="twitter:image" content="https://recyclebin.siriusartistry.io/img/YTRB_logo_beta_white.png" />
+''', shared=True)
+
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
 base_config = {'title':TITLE, 'storage_secret':TITLE,'host':'0.0.0.0','port':config.APP_PORT,'favicon':f'{WORKING_DIR}favicon.ico'}
 nicegui_app.add_static_files(f"{WORKING_DIR}", f"{WORKING_DIR}")
+nicegui_app.add_static_files('/img', 'img')
 
 # TODO: Figure out why SSL isn't working
 if ENVIRONMENT == 'local':
