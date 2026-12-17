@@ -443,14 +443,14 @@ ui.add_head_html('''
     <meta property="og:title" content="Enter YouTube's Recycle Bin" />
     <meta property="og:description" content="The internet's largest video graveyard" />
     <meta property="og:url" content="https://recyclebin.siriusartistry.io/" />
-    <meta property="og:image" content="https://recyclebin.siriusartistry.io/img/YTRB_logo_beta_white.png" />
+    <meta property="og:image" content="https://recyclebin.siriusartistry.io/img/YTRB_logo_white.png" />
     <meta name="theme-color" content="#ED1C24" />
     
     <!-- Twitter / Large Card Support -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="YouTube Recycle Bin" />
     <meta name="twitter:description" content="The internet's largest video graveyard" />
-    <meta name="twitter:image" content="https://recyclebin.siriusartistry.io/img/YTRB_logo_beta_white.png" />
+    <meta name="twitter:image" content="https://recyclebin.siriusartistry.io/img/YTRB_logo_white.png" />
 ''', shared=True)
 
 print(f'GUI: Running in environment \'{ENVIRONMENT}\'')
